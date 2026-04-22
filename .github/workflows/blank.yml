@@ -5,9 +5,34 @@ on:
 
 jobs:
   build:
+    strategy:
+      matrix:
+        libtas_version: [1.4.5, 1.4.6, 1.4.7]
+        pcem: [false, true]
+        ruffle: [false, true]
+        include:
+          - pcem: false
+            docker_image: ubuntu:24.04
+          - pcem: true
+            pcem_version: 17+st-1
+          - ruffle: true
+            ruffle_version: nightly-2024-04-21
+        exclude:
+          - libtas_version: 1.4.7
+            pcem: true
+          - pcem: true
+            ruffle: true
     runs-on: ubuntu-latest
     env:
-      ARTIFACT_NAME: ${{ format('libTAS-{0}_amd64.wsl', '1.4.7', '') }}
+      ARTIFACT_NAME: >-
+        ${{
+          format(
+            (matrix.pcem_version && 'libtas-{0}_PCem-{1}_amd64.wsl') ||
+              (matrix.ruffle_version && 'libtas-{0}_Ruffle-{1}_amd64.wsl') ||
+              'libTAS-{0}_amd64.wsl',
+            matrix.libtas_version,
+            matrix.pcem_version || matrix.ruffle_version)
+        }}
     steps:
       - name: Test
         run: echo $ARTIFACT_NAME
