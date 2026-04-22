@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      ARTIFACT_NAME: format('libTAS-{0}_amd64.wsl', '1.4.7', '')
+      ARTIFACT_NAME: ${{ format('libTAS-{0}_amd64.wsl', '1.4.7', '') }}
     steps:
       - name: Test
         run: echo $ARTIFACT_NAME
