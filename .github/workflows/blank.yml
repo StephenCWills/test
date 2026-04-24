@@ -8,20 +8,20 @@ jobs:
     strategy:
       matrix:
         libtas_version: [1.4.5, 1.4.6, 1.4.7]
-        pcem: [false, true]
-        ruffle: [false, true]
+        companion: [none, pcem, ruffle, steam]
         include:
-          - pcem: false
+          - companion: none
             docker_image: ubuntu:24.04
-          - pcem: true
+          - companion: pcem
             pcem_version: 17+st-1
-          - ruffle: true
+          - companion: ruffle
+            docker_image: ubuntu:24.04
             ruffle_version: nightly-2024-04-21
+          - companion: steam
+            steam: true
         exclude:
           - libtas_version: 1.4.7
-            pcem: true
-          - pcem: true
-            ruffle: true
+            companion: pcem
     runs-on: ubuntu-latest
     env:
       ARTIFACT_NAME: >-
@@ -29,6 +29,7 @@ jobs:
           format(
             (matrix.pcem_version && 'libtas-{0}_PCem-{1}_amd64.wsl') ||
               (matrix.ruffle_version && 'libtas-{0}_Ruffle-{1}_amd64.wsl') ||
+              (matrix.steam && 'libtas-{0}_Steam_amd64.wsl') ||
               'libTAS-{0}_amd64.wsl',
             matrix.libtas_version,
             matrix.pcem_version || matrix.ruffle_version)
